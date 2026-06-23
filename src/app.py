@@ -8,7 +8,7 @@ app = Flask(__name__)
 CORS(app)
 
 # database connection
-cnx = connect(user='root', password='mysql123', host='localhost', database='smart_parking_db')
+cnx = connect(user='root', password='mysql123', host='127.0.0.1', database='smart_parking_db')
 cursor = cnx.cursor()
 
 

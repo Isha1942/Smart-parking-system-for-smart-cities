@@ -1,55 +1,104 @@
-# Smart Parking System
+## Prerequisites
 
-![version](https://img.shields.io/badge/version-1.0.0-blue.svg) 
+- Node.js (v16 or above)
+- Python 3.x
+- MySQL Server 8.0
+- Mosquitto MQTT Broker
+- pip (Python package manager)
+- npm (Node package manager)
 
-This is the codebase for the Smart Parking System.
+---
 
-This system is built upon the Material Dashboard 2 React from [Creative Tim](https://www.creative-tim.com/product/material-dashboard-react?ref=readme-mdr).
+## Installation & Setup
 
+### Step 1 - Database Setup
+```sql
+CREATE DATABASE smart_parking_db;
+```
+Import SQL files (PowerShell):
+```bash
+Get-Content ".\src\sql\database_setup.sql" | mysql -u root -p smart_parking_db
+Get-Content ".\src\sql\database_population.sql" | mysql -u root -p smart_parking_db
+```
 
-## Project Details
+### Step 2 - Configure Database Password
+Open `src/app.py` and `src/mqtt_handler.py` and update:
+```python
+cnx = connect(user='root', password='YOUR_PASSWORD', host='localhost', database='smart_parking_db')
+```
 
-### **Introduction**
+### Step 3 - Install Python Dependencies
+```bash
+pip install flask flask-cors mysql-connector-python paho-mqtt
+```
 
-This application allows users to see the available spaces in all parking lots, park and check out their vehicles via a simple click, and pay for each parking session automatically. In this app, a database system will store the user and vehicle information, as well as the up-to-date status of all parking lots and parking spaces. Moreover, it will also save the user’s parking and payment history for administrative and tracing purposes.
+### Step 4 - Install & Start Mosquitto MQTT Broker
+Download from https://mosquitto.org/download/
+Then start as Administrator:
+```bash
+net start mosquitto
+```
 
-### **Important Files and Folders**
+### Step 5 - Run All Services (4 Terminals)
 
-- `./src/layouts/`: JS files containing frontend codes for web console
-- `./src/sql/`: SQL files containing the SQL source codes
-- `./app.py`: Python file for backend development; integrating with SQL source codes of the required functions
+**Terminal 1 - MQTT Handler (IoT Subscriber)**
+```bash
+cd src
+python mqtt_handler.py
+```
 
-### **User Manual**
+**Terminal 2 - IoT Sensor Simulator**
+```bash
+cd src
+python simulator.py
+```
 
-The complete report for this project, including the user manual, is [here](./Project_Report.pdf).
+**Terminal 3 - Flask Backend**
+```bash
+cd src
+python app.py
+```
+Runs at: http://127.0.0.1:5000
 
-### **Component Documentation by Creative Tim**
+**Terminal 4 - React Frontend**
+```bash
+npm install
+npm start
+```
+Opens at: http://localhost:3000
 
-Each element is well presented in very complex documentation.
+---
 
-You can read more about the [documentation here](https://www.creative-tim.com/learning-lab/react/overview/material-dashboard/).
+## IoT Architecture
+---
 
+## API Endpoints
 
-## Special thanks
+| Endpoint                  | Method | Description                  |
+|---------------------------|--------|------------------------------|
+| /lot/all/                 | GET    | Get all parking lots         |
+| /lot/listSpace/           | GET    | List spaces in a lot         |
+| /lot/computeIdle/         | GET    | Count idle spaces            |
+| /user/check/              | GET    | Check if owner exists        |
+| /user/                    | POST   | Register new owner           |
+| /vehicle/                 | POST   | Add/check vehicle            |
+| /vehicle/park/            | POST   | Park a vehicle               |
+| /vehicle/precheckout/     | GET    | Get pre-checkout info        |
+| /vehicle/checkout/        | POST   | Check out a vehicle          |
 
-During the development of this project, we have used many existing resources from many developers. We want to thank them for providing their tools open source:
+---
 
-- [Material Dashboard 2 React](https://github.com/creativetimofficial/material-dashboard-react) - A free MUI Admin Template based on React.
-- [MUI](https://mui.com/) - The React UI library for faster and easier web development.
-- [React ChartJS 2](http://reactchartjs.github.io/react-chartjs-2/#/) - Simple yet flexible React charting for designers & developers.
-- [ChromaJS](https://gka.github.io/chroma.js/) - A small-ish zero-dependency JavaScript library for all kinds of color conversions and color scales.
+## License
 
+MIT License — see LICENSE.md for details.
 
-## Quick start
+---
 
-1. Download and Install NodeJs LTS version from [NodeJs Official Page](https://nodejs.org/en/download/).
-2. Navigate to the root ./ directory of the product and run `yarn install` or `npm install` to install our local dependencies.
-3. Run `npm start` to view the website locally in the browser.
+## Acknowledgements
 
-
-## Browser Support
-
-At present, we officially aim to support the last two versions of the following browsers:
-
-<img src="https://s3.amazonaws.com/creativetim_bucket/github/browser/chrome.png" width="64" height="64"> <img src="https://s3.amazonaws.com/creativetim_bucket/github/browser/firefox.png" width="64" height="64"> <img src="https://s3.amazonaws.com/creativetim_bucket/github/browser/edge.png" width="64" height="64"> <img src="https://s3.amazonaws.com/creativetim_bucket/github/browser/safari.png" width="64" height="64"> <img src="https://s3.amazonaws.com/creativetim_bucket/github/browser/opera.png" width="64" height="64">
-
+- Material Dashboard 2 React by Creative Tim
+- Flask - Python Web Framework
+- MySQL - Database Management System
+- React.js - Frontend Library
+- Mosquitto - MQTT Broker
+- Paho MQTT - IoT Communication Library
